@@ -3,61 +3,470 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mikael Morán – choose what to install</title>
-<meta name="description" content="ESP32 projects you install straight from your browser.">
+<title>Mikael Morán – maker of gadgets, Mac apps and 3D prints</title>
+<meta name="description" content="ESP32 gadgets you install from your browser, small Mac apps and 3D-printing tools by Mikael Morán.">
+<meta name="color-scheme" content="dark light">
+<script>
+// Set the theme before the page draws, so it never flashes the wrong colours.
+(function(){var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;})();
+</script>
 <style>
-:root{--text:#0f172a;--muted:#526175;--border:#e2e8f0;--accent:#0f766e}
+:root{
+  --bg:#05090b;--bg2:#0a1114;--text:#e6fff1;--muted:#8aa39a;--line:rgba(120,255,180,.14);
+  --glass:rgba(16,28,26,.55);--glass-strong:rgba(18,32,30,.78);
+  --accent:#39ff88;--accent2:#00e0ff;--accent-ink:#03130a;
+  --glow:0 0 24px rgba(57,255,136,.35);--grid:rgba(57,255,136,.07);
+  --shadow:0 20px 60px rgba(0,0,0,.5);
+}
+:root[data-theme=light]{
+  --bg:#f3f8f5;--bg2:#e6f0eb;--text:#06140d;--muted:#4b6359;--line:rgba(6,90,50,.14);
+  --glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.85);
+  --accent:#0a9f4f;--accent2:#0083a8;--accent-ink:#fff;
+  --glow:0 0 20px rgba(10,159,79,.22);--grid:rgba(10,120,60,.08);
+  --shadow:0 20px 50px rgba(20,60,40,.14);
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme=dark]){
+    --bg:#f3f8f5;--bg2:#e6f0eb;--text:#06140d;--muted:#4b6359;--line:rgba(6,90,50,.14);
+    --glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.85);
+    --accent:#0a9f4f;--accent2:#0083a8;--accent-ink:#fff;
+    --glow:0 0 20px rgba(10,159,79,.22);--grid:rgba(10,120,60,.08);
+    --shadow:0 20px 50px rgba(20,60,40,.14);
+  }
+}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:#f6f8fb}
-main,footer{max-width:1120px;margin:0 auto;padding:0 24px}
-main{padding-block:64px 56px}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
-.lead{font-size:18px;color:var(--muted);max-width:620px;margin:0 0 40px}
-.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:26px}
-.project{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 8px 24px rgba(15,23,42,.06);transition:box-shadow .15s}
-.project:hover{box-shadow:0 16px 40px rgba(15,23,42,.16)}
-.project:focus-visible{outline:3px solid #0ea5e9;outline-offset:3px}
-.picture{aspect-ratio:16/10;display:grid;grid-template-rows:100%;place-items:center;overflow:hidden;background:#e3f1f5}
-.picture img{display:block;width:100%;height:100%;object-fit:cover}
-.picture img.round{width:auto;height:86%;aspect-ratio:1;border-radius:50%;border:8px solid #101c24}
-.text{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
-h2{font-size:22px;line-height:1.25;margin:0 0 6px}
-p{margin:0}
-.board{color:var(--muted);font-size:14.5px;margin:12px 0 18px}
-.go{margin-top:auto;font-weight:700;color:var(--accent)}
-.project:hover .go{text-decoration:underline}
-footer{padding-block:0 44px;color:var(--muted);font-size:14px}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden;transition:background .3s,color .3s}
+a{color:inherit}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+
+/* Background: moving grid with two soft glows */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:-80px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px;animation:drift 30s linear infinite;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45}
+.bg i:nth-child(1){width:520px;height:520px;background:var(--accent);top:-180px;right:-120px;opacity:.18;animation:float 18s ease-in-out infinite}
+.bg i:nth-child(2){width:420px;height:420px;background:var(--accent2);top:40%;left:-200px;opacity:.12;animation:float 22s ease-in-out infinite reverse}
+@keyframes drift{to{transform:translate(48px,48px)}}
+@keyframes float{50%{transform:translate(-40px,60px) scale(1.1)}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* Navigation */
+nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 70%,transparent);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;letter-spacing:.02em}
+.logo b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:14px;box-shadow:var(--glow)}
+nav .links{margin-left:auto;display:flex;gap:6px;align-items:center}
+nav .links a{text-decoration:none;color:var(--muted);font-size:14.5px;padding:8px 12px;border-radius:9px;transition:color .15s,background .15s}
+nav .links a:hover{color:var(--text);background:var(--glass)}
+.theme{border:1px solid var(--line);background:var(--glass);color:var(--text);border-radius:10px;height:38px;padding:0 12px;cursor:pointer;font:inherit;font-size:13px;display:flex;align-items:center;gap:7px}
+.theme:hover{border-color:var(--accent)}
+@media (max-width:640px){nav .links a.opt{display:none}}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-block:84px 72px}
+.hero>*{min-width:0}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--accent);border:1px solid var(--line);background:var(--glass);padding:6px 12px;border-radius:999px;margin-bottom:22px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:var(--glow);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-size:clamp(44px,7.4vw,88px);line-height:.95;letter-spacing:-.03em;margin:0 0 22px;font-weight:900;text-transform:uppercase}
+h1 .hl{background:linear-gradient(100deg,var(--accent),var(--accent2) 60%,var(--accent));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--accent) 40%,transparent))}
+@keyframes shine{to{background-position:200% center}}
+.lead{font-size:18.5px;color:var(--muted);max-width:560px;margin:0 0 32px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;transition:transform .15s,box-shadow .15s,border-color .15s}
+.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:var(--glow)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 0 36px color-mix(in srgb,var(--accent) 55%,transparent)}
+.btn.ghost{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px)}
+.btn.ghost:hover{border-color:var(--accent)}
+.stats{display:flex;gap:34px;margin-top:44px;flex-wrap:wrap}
+.stats div{font-size:13px;color:var(--muted)}
+.stats strong{display:block;font-size:30px;color:var(--text);line-height:1.1}
+
+.term{border:1px solid var(--line);background:var(--glass-strong);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;transform:perspective(1200px) rotateY(-8deg) rotateX(3deg);transition:transform .4s}
+.term:hover{transform:none}
+.term .bar{display:flex;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:var(--muted);opacity:.35}
+.term .bar i:first-child{background:var(--accent);opacity:1;box-shadow:var(--glow)}
+.term pre{margin:0;padding:20px 20px 24px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;min-height:250px;color:var(--muted)}
+.term .k{color:var(--accent)}.term .v{color:var(--text)}
+.caret{display:inline-block;width:8px;height:1.05em;vertical-align:-2px;background:var(--accent);animation:pulse 1s steps(1) infinite}
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:56px}.term{transform:none}}
+@media (max-width:520px){.stats{gap:22px}.term pre{font-size:12px}}
+
+/* Sections */
+section.wrap{padding-block:48px 72px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.kicker{font-size:13px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);margin:8px 0 0;max-width:560px}
+
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.card{--mx:50%;--my:50%;position:relative;display:flex;flex-direction:column;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 16%,transparent),transparent 45%);opacity:0;transition:opacity .25s;z-index:1}
+.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.card:hover::before{opacity:1}
+.pic{position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,var(--bg2),color-mix(in srgb,var(--accent) 14%,var(--bg2)));display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.card:hover .pic img{transform:scale(1.04)}
+.pic img.round{width:auto;height:84%;aspect-ratio:1;border-radius:50%;border:7px solid #0c171c;box-shadow:0 0 0 1px var(--line),var(--glow)}
+.pic .ph{font-size:46px;font-weight:900;letter-spacing:-.04em;color:var(--accent);opacity:.85;text-shadow:var(--glow)}
+.pic .ph::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.chips{position:absolute;top:12px;left:12px;display:flex;gap:6px;z-index:2;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(3,12,8,.72);color:#b9ffd6;border:1px solid rgba(57,255,136,.3);backdrop-filter:blur(6px)}
+.body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1;position:relative;z-index:2}
+.card h3{font-size:20px;margin:0 0 6px;line-height:1.25}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:14px 0 18px}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.actions{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+.actions .btn{padding:9px 14px;font-size:14px;border-radius:10px}
+.board{font-size:13px;color:var(--accent);margin-top:10px}
+
+/* Filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:14px;cursor:pointer;color:var(--muted);background:var(--glass);border:1px solid var(--line);padding:8px 14px;border-radius:999px;transition:all .15s}
+.filters button:hover{color:var(--text);border-color:var(--accent)}
+.filters button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:var(--glow);font-weight:700}
+.filters small{opacity:.7;margin-left:4px}
+.note{color:var(--muted);font-size:13px;margin-top:18px}
+
+/* About */
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.about div{padding:22px;border-radius:16px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px)}
+.about b{display:block;font-size:17px;margin-bottom:6px}
+.about p{margin:0;color:var(--muted);font-size:14.5px}
+.about em{font-style:normal;font-size:26px;display:block;margin-bottom:10px}
+
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
 </style>
 </head>
 <body>
-<main>
-<h1>What do you want to install?</h1>
-<p class="lead">Choose a project, then install it straight from your browser with a USB cable. Use Chrome or Edge on a computer.</p>
-<div class="projects">
+<div class="bg" aria-hidden="true"><i></i><i></i></div>
 
-<!-- New project: copy a whole <a class="project"> block and change its link, picture and text. -->
-<a class="project" href="/TurtleRobot3/">
-<div class="picture"><img src="img/turtlerobot.jpg" alt=""></div>
-<div class="text">
-<h2>TurtleRobot 3.0</h2>
-<p>A 3D-printed robot that draws with a real pen. Control it from your phone or computer.</p>
-<p class="board">For ESP32-C3.</p>
-<span class="go">Choose TurtleRobot</span>
-</div>
-</a>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><b>MM</b><span>Mikael Morán</span></a>
+    <div class="links">
+      <a href="#install">Install</a>
+      <a href="#projects">Projects</a>
+      <a class="opt" href="#about">About</a>
+      <a class="opt" href="https://github.com/mikaelmoran">GitHub</a>
+      <button class="theme" id="theme" type="button" aria-label="Change colour theme"><span id="themeIcon">◐</span><span id="themeLabel">Auto</span></button>
+    </div>
+  </div>
+</nav>
 
-<a class="project" href="/FishBowl/">
-<div class="picture"><img class="round" src="img/fishbowl.png" alt=""></div>
-<div class="text">
-<h2>EspFishBowl</h2>
-<p>A living fishbowl on a round screen. Feed the fish, tilt the bowl and see the weather above the water.</p>
-<p class="board">For Waveshare ESP32-S3-Touch-LCD-1.28.</p>
-<span class="go">Choose EspFishBowl</span>
-</div>
-</a>
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <span class="tag mono">ESP32 · macOS · 3D print</span>
+      <h1>I build<br><span class="hl">digital</span><br>things</h1>
+      <p class="lead">Gadgets you flash straight from your browser, small Mac apps and tools for 3D printing. Pick something below and try it out.</p>
+      <div class="cta">
+        <a class="btn primary" href="#install">Install a gadget →</a>
+        <a class="btn ghost" href="#projects">All projects</a>
+      </div>
+      <div class="stats">
+        <div><strong id="statRepos">–</strong>public projects</div>
+        <div><strong id="statInstall">2</strong>install in the browser</div>
+        <div><strong id="statLatest">–</strong>last update</div>
+      </div>
+    </div>
+    <div class="term" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <pre class="mono" id="term"></pre>
+    </div>
+  </div>
 
-</div>
+  <section id="install" class="wrap">
+    <div class="head reveal">
+      <div>
+        <p class="kicker mono">// flash from the browser</p>
+        <h2>What do you want to install?</h2>
+        <p class="sub">Plug the board in with a USB cable and install it from Chrome or Edge on a computer. No tools needed.</p>
+      </div>
+    </div>
+    <div class="grid big">
+      <!-- New installable project: copy a whole <article> block and change its link, picture and text. -->
+      <article class="card reveal">
+        <div class="pic"><div class="chips"><span class="chip">ESP32</span><span class="chip">3D print</span></div><img src="img/turtlerobot.jpg" alt="TurtleRobot drawing robot"></div>
+        <div class="body">
+          <h3>TurtleRobot 3.0</h3>
+          <p>A 3D-printed robot that draws with a real pen. Control it from your phone or computer.</p>
+          <p class="board mono">▸ ESP32-C3</p>
+          <div class="meta"></div>
+          <div class="actions"><a class="btn primary" href="/TurtleRobot3/">Install TurtleRobot</a><a class="btn ghost" href="https://github.com/mikaelmoran/TurtleRobot3">Code</a></div>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="pic"><div class="chips"><span class="chip">ESP32</span></div><img class="round" src="img/fishbowl.png" alt="EspFishBowl on a round screen"></div>
+        <div class="body">
+          <h3>EspFishBowl</h3>
+          <p>A living fishbowl on a round screen. Feed the fish, tilt the bowl and see the weather above the water.</p>
+          <p class="board mono">▸ Waveshare ESP32-S3-Touch-LCD-1.28</p>
+          <div class="meta"></div>
+          <div class="actions"><a class="btn primary" href="/FishBowl/">Install EspFishBowl</a><a class="btn ghost" href="https://github.com/mikaelmoran/FishBowl">Code</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="projects" class="wrap">
+    <div class="head reveal">
+      <div>
+        <p class="kicker mono">// live from github</p>
+        <h2>All projects</h2>
+        <p class="sub">This list updates itself: new public repositories show up here automatically.</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note mono" id="note"></p>
+  </section>
+
+  <section id="about" class="wrap">
+    <div class="head reveal">
+      <div>
+        <p class="kicker mono">// about</p>
+        <h2>Made at home, shared for free</h2>
+        <p class="sub">I design the hardware, print the parts and write the code. Everything here is something I built because I wanted it myself.</p>
+      </div>
+    </div>
+    <div class="about">
+      <div class="reveal"><em>⚡</em><b>ESP32 gadgets</b><p>Robots, screens and clocks that you install with one click from the browser.</p></div>
+      <div class="reveal"><em>🖥</em><b>Mac apps</b><p>Small, cosy apps and retro screen savers for macOS.</p></div>
+      <div class="reveal"><em>🧩</em><b>3D printing</b><p>Printable designs and tools that turn ideas into STL files.</p></div>
+    </div>
+  </section>
 </main>
-<footer>© 2026 Mikael Morán</footer>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Mikael Morán</span>
+    <a href="https://github.com/mikaelmoran">github.com/mikaelmoran</a>
+  </div>
+</footer>
+
+<script>
+const USER = 'mikaelmoran';
+const RAW = (repo, path) => `https://raw.githubusercontent.com/${USER}/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
+
+// Hand-written extras per repository. Everything else comes from GitHub.
+// To change how a project looks, add it here: title, image, category, buttons, or hide:true.
+const EXTRA = {
+  'mikaelmoran.github.io': {hide: true},
+  'MinDag-Uppdateringar': {hide: true},
+  'TurtleRobot3': {title: 'TurtleRobot 3.0', img: 'img/turtlerobot.jpg', main: ['Install', 'https://mikaelmoran.github.io/TurtleRobot3/']},
+  'FishBowl': {title: 'EspFishBowl', img: 'img/fishbowl.png', round: true, main: ['Install', 'https://mikaelmoran.github.io/FishBowl/']},
+  'pixel-printer': {title: 'Pixel Printer', img: RAW('pixel-printer', 'images/room.png'), main: ['Get it', null]},
+  'ShadowLanternDownloads': {title: 'Shadow Lantern Studio', desc: 'Turn an image into a 3D-printable shadow lantern and export it as STL files. For Mac, Windows and Linux.', cats: ['mac', '3d'], img: RAW('ShadowLanternDownloads', 'media/shadow-lantern-workspace.png'), main: ['Download', 'releases']},
+  'retro-mix-arcade-downloads': {title: 'Retro Mix Arcade', cats: ['mac'], img: RAW('retro-mix-arcade-downloads', 'Images/RetroMixArcade-app.png'), main: ['Download', 'releases']},
+  'sprint-2-arcade': {title: 'Sprint 2 Arcade', cats: ['mac'], img: RAW('sprint-2-arcade', 'Sprint 2 Arcade for Mac.png'), main: ['Download', 'repo']},
+  'fm1-studio': {title: 'FM1 Studio', desc: 'An FM-1 emulator as a Mac app, based on joakimeriksson/fm1-emu.', cats: ['mac']},
+  'TurtlebotEsp32': {title: 'TurtleBot ESP32 (first version)'},
+  'Ai-MMM-ElPriceAnalogClock': {title: 'AI Electricity Price Clock'},
+  'MMM-ElPrisAnalogClock': {title: 'Elpris Analog Clock', desc: 'A 24-hour electricity price clock module for MagicMirror².'},
+};
+
+const CATS = [
+  ['all', 'All'], ['esp32', 'ESP32'], ['mac', 'Mac apps'], ['3d', '3D print'], ['other', 'Other'],
+];
+const CAT_LABEL = Object.fromEntries(CATS);
+
+// Used if GitHub cannot be reached (for example when its rate limit is hit).
+const SNAPSHOT = [
+  {name:'pixel-printer',description:'A cosy retro-pixel 3D printer screen saver for macOS',topics:['3d-printing','macos','pixel-art','screensaver'],homepage:'https://buymeacoffee.com/mikaelmoran/e/611545',pushed_at:'2026-12-17T00:00:00Z'},
+  {name:'TurtleRobot3',description:'3D-printed drawing robot (ESP32-C3). Flash it from your browser.',topics:['3d-printing','esp32','esp32-c3'],homepage:'https://mikaelmoran.github.io/TurtleRobot3/',pushed_at:'2026-12-17T00:00:00Z'},
+  {name:'FishBowl',description:'Living fishbowl for the Waveshare ESP32-S3-Touch-LCD-1.28. Install it from your browser.',topics:[],homepage:'https://mikaelmoran.github.io/FishBowl/',pushed_at:'2026-12-17T00:00:00Z'},
+  {name:'fm1-studio',description:'FM-1 emulator as a Mac app',language:'Rust',topics:[],pushed_at:'2026-12-01T00:00:00Z'},
+  {name:'retro-mix-arcade-downloads',description:'Retro Mix Arcade for macOS: app downloads and screenshots',topics:[],pushed_at:'2026-12-01T00:00:00Z'},
+  {name:'ShadowLanternDownloads',description:'',topics:[],pushed_at:'2026-12-01T00:00:00Z'},
+  {name:'sprint-2-arcade',description:'A retro arcade racing screensaver for macOS.',topics:[],pushed_at:'2026-11-01T00:00:00Z'},
+  {name:'TurtlebotEsp32',description:'Drawing TurtleRobot with esp32-c3 mini and 2 28byj-48 motors',language:'C++',topics:[],pushed_at:'2026-01-01T00:00:00Z'},
+  {name:'Ai-MMM-ElPriceAnalogClock',description:'A MagicMirror² module that shows the hourly electricity prices in Sweden using a circular analog clock interface.',language:'JavaScript',topics:[],pushed_at:'2025-01-01T00:00:00Z'},
+  {name:'MMM-ElPrisAnalogClock',description:'24 timmars elprisklockmodul för MagicMirror',language:'JavaScript',topics:[],pushed_at:'2025-01-01T00:00:00Z'},
+];
+
+function categories(r, x) {
+  if (x.cats) return x.cats;
+  const t = (r.topics || []).join(' ') + ' ' + (r.description || '') + ' ' + r.name;
+  const c = [];
+  if (/esp32|esp-web-tools/i.test(t)) c.push('esp32');
+  if (/macos|mac app|mac-app|\bmac\b|screensaver/i.test(t)) c.push('mac');
+  if (/3d-print|3d print|stl\b/i.test(t)) c.push('3d');
+  return c.length ? c : ['other'];
+}
+
+function prettyName(n) {
+  return n.replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\b\w/g, s => s.toUpperCase());
+}
+
+function ago(iso) {
+  const d = (Date.now() - new Date(iso)) / 864e5;
+  if (d < 1) return 'today';
+  if (d < 2) return 'yesterday';
+  if (d < 30) return Math.floor(d) + ' days ago';
+  if (d < 365) return Math.floor(d / 30) + ' mo ago';
+  return Math.floor(d / 365) + ' yr ago';
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toProject(r) {
+  const x = EXTRA[r.name] || {};
+  const repoUrl = `https://github.com/${USER}/${r.name}`;
+  let main = null;
+  if (x.main) {
+    const [label, target] = x.main;
+    const href = target === 'releases' ? repoUrl + '/releases/latest' : target === 'repo' ? repoUrl : (target || r.homepage);
+    if (href) main = [label, href];
+  } else if (r.homepage && !/github\.com/.test(r.homepage)) {
+    main = ['Open', r.homepage];
+  }
+  return {
+    name: r.name, title: x.title || prettyName(r.name),
+    desc: x.desc || r.description || 'No description yet.',
+    img: x.img, round: x.round, cats: categories(r, x),
+    lang: r.language, stars: r.stargazers_count || 0, pushed: r.pushed_at,
+    repoUrl, main,
+  };
+}
+
+function card(p) {
+  const pic = p.img
+    ? `<img ${p.round ? 'class="round"' : ''} src="${esc(p.img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph mono',textContent:'${esc(p.title.slice(0,2).toUpperCase())}'}))">`
+    : `<span class="ph mono">${esc(p.title.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase())}</span>`;
+  const chips = p.cats.filter(c => c !== 'other').map(c => `<span class="chip">${CAT_LABEL[c]}</span>`).join('');
+  const meta = [
+    p.lang && `<span><i class="dot"></i>${esc(p.lang)}</span>`,
+    p.pushed && `<span>updated ${ago(p.pushed)}</span>`,
+    p.stars && `<span>★ ${p.stars}</span>`,
+  ].filter(Boolean).join('');
+  const actions = (p.main ? `<a class="btn primary" href="${esc(p.main[1])}">${esc(p.main[0])}</a>` : '')
+    + `<a class="btn ghost" href="${p.repoUrl}">GitHub</a>`;
+  return `<article class="card reveal" data-cats="${p.cats.join(' ')}">
+    <div class="pic"><div class="chips">${chips}</div>${pic}</div>
+    <div class="body"><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p>
+    <div class="meta mono">${meta}</div><div class="actions">${actions}</div></div></article>`;
+}
+
+let projects = [];
+let filter = 'all';
+
+function render() {
+  const grid = document.getElementById('grid');
+  const shown = projects.filter(p => filter === 'all' || p.cats.includes(filter));
+  grid.innerHTML = shown.map(card).join('') || '<p class="note">Nothing here yet.</p>';
+  grid.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  document.getElementById('filters').innerHTML = CATS.map(([id, label]) => {
+    const n = id === 'all' ? projects.length : projects.filter(p => p.cats.includes(id)).length;
+    return n || id === 'all' ? `<button type="button" data-f="${id}" aria-pressed="${id === filter}">${label}<small>${n}</small></button>` : '';
+  }).join('');
+}
+
+document.getElementById('filters').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) { filter = b.dataset.f; render(); }
+});
+
+async function loadRepos() {
+  const KEY = 'repos-cache-v1';
+  const cached = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (cached && Date.now() - cached.t < 10 * 60e3) return [cached.repos, 'cache'];
+  try {
+    const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`);
+    if (!res.ok) throw new Error(res.status);
+    const repos = (await res.json()).filter(r => !r.fork && !r.archived);
+    localStorage.setItem(KEY, JSON.stringify({t: Date.now(), repos}));
+    return [repos, 'live'];
+  } catch {
+    return [cached ? cached.repos : SNAPSHOT, 'offline'];
+  }
+}
+
+loadRepos().then(([repos, source]) => {
+  projects = repos.filter(r => !(EXTRA[r.name] || {}).hide).map(toProject);
+  render();
+  document.getElementById('statRepos').textContent = projects.length;
+  const latest = projects.reduce((a, p) => (!a || p.pushed > a.pushed ? p : a), null);
+  document.getElementById('statLatest').textContent = latest ? ago(latest.pushed) : '–';
+  document.getElementById('note').textContent = source === 'offline'
+    ? '// GitHub could not be reached, showing a saved list.'
+    : `// ${projects.length} projects synced from github.com/${USER}`;
+  typeTerminal(projects);
+});
+
+// The little terminal in the hero types out what's new.
+function typeTerminal(list) {
+  const el = document.getElementById('term');
+  const recent = [...list].sort((a, b) => (b.pushed || '').localeCompare(a.pushed || '')).slice(0, 4);
+  const lines = [
+    ['$ ', 'whoami'], ['', 'maker · ESP32 · macOS · 3D print', 'v'], ['', ''],
+    ['$ ', 'git log --recent'],
+    ...recent.map(p => ['', `▸ ${p.title.padEnd(24).slice(0, 24)} ${ago(p.pushed)}`, 'v']),
+    ['', ''], ['$ ', 'flash --browser turtlerobot'], ['', '✓ ready. plug in a USB cable', 'k'],
+  ];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.innerHTML = lines.map(([p, t, c]) => `<span class="k">${p}</span><span class="${c || ''}">${esc(t)}</span>`).join('\n');
+    return;
+  }
+  let i = 0, j = 0, html = '';
+  (function step() {
+    if (i >= lines.length) { el.innerHTML = html + '<span class="caret"></span>'; return; }
+    const [p, t, c] = lines[i];
+    if (j === 0) html += `<span class="k">${p}</span>`;
+    const part = `<span class="${c || ''}">${esc(t.slice(0, j))}</span>`;
+    el.innerHTML = html + part + '<span class="caret"></span>';
+    if (j < t.length) { j++; setTimeout(step, p ? 45 : 12); }
+    else { html += part + '\n'; i++; j = 0; setTimeout(step, p ? 380 : 90); }
+  })();
+}
+
+// Theme: Auto (follows the computer) → Light → Dark.
+const themeBtn = document.getElementById('theme');
+function showTheme() {
+  const t = document.documentElement.dataset.theme || 'auto';
+  document.getElementById('themeLabel').textContent = {auto: 'Auto', light: 'Light', dark: 'Dark'}[t];
+  document.getElementById('themeIcon').textContent = {auto: '◐', light: '☀', dark: '☾'}[t];
+}
+themeBtn.addEventListener('click', () => {
+  const next = {auto: 'light', light: 'dark', dark: 'auto'}[document.documentElement.dataset.theme || 'auto'];
+  if (next === 'auto') { delete document.documentElement.dataset.theme; localStorage.removeItem('theme'); }
+  else { document.documentElement.dataset.theme = next; localStorage.setItem('theme', next); }
+  showTheme();
+});
+showTheme();
+
+// Glow that follows the mouse over a card.
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest && e.target.closest('.card');
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+
+// Fade sections in as they scroll into view.
+const observer = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); observer.unobserve(e.target); }
+}), {threshold: .12});
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Safety net: show everything after a moment even if the observer never fires.
+setTimeout(() => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')), 2500);
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
 </body>
 </html>
