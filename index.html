@@ -83,8 +83,7 @@ h1 .hl{background:linear-gradient(100deg,var(--accent),var(--accent2) 60%,var(--
 .stats div{font-size:13px;color:var(--muted)}
 .stats strong{display:block;font-size:30px;color:var(--text);line-height:1.1}
 
-.term{border:1px solid var(--line);background:var(--glass-strong);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;transform:perspective(1200px) rotateY(-8deg) rotateX(3deg);transition:transform .4s}
-.term:hover{transform:none}
+.term{border:1px solid var(--line);background:var(--glass-strong);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;transform:perspective(1200px) rotateY(calc(-8deg + var(--ty,0deg))) rotateX(calc(3deg + var(--tx,0deg)));transition:transform .4s ease-out;position:relative}
 .term .bar{display:flex;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line)}
 .term .bar i{width:11px;height:11px;border-radius:50%;background:var(--muted);opacity:.35}
 .term .bar i:first-child{background:var(--accent);opacity:1;box-shadow:var(--glow)}
@@ -106,7 +105,8 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;margin
 .grid.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
 .card{--mx:50%;--my:50%;position:relative;display:flex;flex-direction:column;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
 .card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 16%,transparent),transparent 45%);opacity:0;transition:opacity .25s;z-index:1}
-.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.card{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px))}
+.card:hover{--ty:-4px;border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
 .card:hover::before{opacity:1}
 .pic{position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,var(--bg2),color-mix(in srgb,var(--accent) 14%,var(--bg2)));display:grid;place-items:center}
 .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
@@ -145,14 +145,49 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);f
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
 /* Scroll reveal */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
-.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.reveal{opacity:0;translate:0 18px;transition:opacity .6s var(--d,0s),translate .6s var(--d,0s)}
+.reveal.in{opacity:1;translate:none}
+.card.reveal{transition:opacity .6s var(--d,0s),translate .6s var(--d,0s),transform .25s ease-out,border-color .2s}
+/* Neon progress line, constellation, glitch */
+.progress{position:fixed;top:0;left:0;right:0;height:2px;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:var(--glow);z-index:20;pointer-events:none}
+#net{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+h1 .hl{position:relative;display:inline-block}
+h1 .hl::after{content:attr(data-text);position:absolute;inset:0;color:var(--accent2);opacity:0;clip-path:inset(0 0 0 0);animation:glitch 7s steps(1) infinite;pointer-events:none}
+@keyframes glitch{0%,91%,100%{opacity:0;transform:none}92%{opacity:.8;transform:translate(-3px,1px);clip-path:inset(10% 0 55% 0)}93%{opacity:.8;transform:translate(3px,-1px);clip-path:inset(60% 0 8% 0)}94%{opacity:.6;transform:translate(-2px,0);clip-path:inset(35% 0 35% 0)}95%{opacity:0}}
+.scramble{color:var(--accent)}
+/* Running neon border and holographic sheen on cards */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang),transparent 0 62%,var(--accent) 78%,var(--accent2) 90%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
+.card:hover::after{opacity:1;animation:spin 2.4s linear infinite}
+@keyframes spin{to{--ang:360deg}}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 47%,color-mix(in srgb,var(--accent2) 30%,transparent) 52%,transparent 64%);translate:-110% 0;pointer-events:none;z-index:2}
+.card:hover .pic::after{translate:110% 0;transition:translate 1s ease-out}
+/* CRT scanlines in the terminal */
+.term::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;animation:flicker 4s steps(1) infinite}
+@keyframes flicker{0%,96%,100%{opacity:.7}97%{opacity:.35}98%{opacity:.9}}
+/* Neon cursor */
+.cursor,.cursor-dot{position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;opacity:0;transition:opacity .2s,width .2s,height .2s,margin .2s,background .2s}
+.cursor{width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--accent);box-shadow:var(--glow)}
+.cursor.big{width:58px;height:58px;margin:-29px 0 0 -29px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cursor-dot{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:var(--accent2)}
+body.has-cursor .cursor,body.has-cursor .cursor-dot{opacity:1}
+.btn{transition:transform .15s,box-shadow .15s,border-color .15s,translate .25s ease-out}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
+/* Boot screen */
+.boot{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);transition:opacity .35s,clip-path .45s cubic-bezier(.7,0,.3,1);clip-path:inset(0 0 0 0)}
+.boot.out{opacity:0;clip-path:inset(50% 0 50% 0)}
+.boot pre{margin:0;font-size:14px;line-height:1.7;min-width:min(420px,86vw);text-shadow:var(--glow)}
+.boot .barx{height:3px;margin-top:12px;background:var(--line);overflow:hidden}.boot .barx i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .9s cubic-bezier(.3,.7,.2,1)}
+.toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:70;padding:10px 18px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:700 14px ui-monospace,Menlo,monospace;box-shadow:var(--glow);animation:toast 4s forwards}
+@keyframes toast{0%{opacity:0;translate:-50% 20px}10%,85%{opacity:1;translate:-50% 0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;translate:none}.card{transform:none!important}#net,.progress,.cursor,.cursor-dot,#fx,.boot{display:none}}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"><i></i><i></i></div>
+<div class="bg" aria-hidden="true"><i></i><i></i><canvas id="net"></canvas></div>
+<div class="progress" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas><div class="cursor" aria-hidden="true"></div><div class="cursor-dot" aria-hidden="true"></div>
 
 <nav>
   <div class="wrap">
@@ -171,7 +206,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <div class="wrap hero">
     <div>
       <span class="tag mono">ESP32 · macOS · 3D print</span>
-      <h1>I build<br><span class="hl">digital</span><br>things</h1>
+      <h1>I build<br><span class="hl" data-text="digital">digital</span><br>things</h1>
       <p class="lead">Gadgets you flash straight from your browser, small Mac apps and tools for 3D printing. Pick something below and try it out.</p>
       <div class="cta">
         <a class="btn primary" href="#install">Install a gadget →</a>
@@ -398,7 +433,7 @@ async function loadRepos() {
 loadRepos().then(([repos, source]) => {
   projects = repos.filter(r => !(EXTRA[r.name] || {}).hide).map(toProject);
   render();
-  document.getElementById('statRepos').textContent = projects.length;
+  countUp(document.getElementById('statRepos'), projects.length);
   const latest = projects.reduce((a, p) => (!a || p.pushed > a.pushed ? p : a), null);
   document.getElementById('statLatest').textContent = latest ? ago(latest.pushed) : '–';
   document.getElementById('note').textContent = source === 'offline'
@@ -458,13 +493,208 @@ document.addEventListener('pointermove', e => {
 });
 
 // Fade sections in as they scroll into view.
-const observer = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add('in'); observer.unobserve(e.target); }
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const observer = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
+  e.target.style.setProperty('--d', (i % 6) * 0.08 + 's'); // cards in the same row arrive one after another
+  e.target.classList.add('in'); observer.unobserve(e.target);
+  const h = e.target.querySelector(':scope > div > h2');
+  if (h) scramble(h);
 }), {threshold: .12});
+
+// Headings decode like a terminal when they come into view.
+function scramble(el) {
+  if (calm || el.dataset.done) return;
+  el.dataset.done = 1;
+  const text = el.textContent, glyphs = '!<>-_\\/[]{}=+*^?#01', start = performance.now();
+  (function frame(now) {
+    const k = Math.min(1, (now - start) / 700), n = Math.floor(text.length * k);
+    el.innerHTML = esc(text.slice(0, n)) + (k < 1 ? '<span class="scramble">' + [...text.slice(n)].map(c => c === ' ' ? ' ' : glyphs[Math.random() * glyphs.length | 0]).join('') + '</span>' : '');
+    if (k < 1) requestAnimationFrame(frame);
+  })(start);
+}
+
+// Numbers count up.
+function countUp(el, to) {
+  if (calm || !Number.isFinite(to)) { el.textContent = to; return; }
+  const start = performance.now();
+  (function frame(now) {
+    const k = Math.min(1, (now - start) / 900);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(frame);
+  })(start);
+}
+countUp(document.getElementById('statInstall'), 2);
+
+// Cards tilt towards the mouse.
+document.addEventListener('pointermove', e => {
+  if (calm || e.pointerType !== 'mouse') return;
+  const c = e.target.closest && e.target.closest('.card');
+  document.querySelectorAll('.card[style*="--rx"]').forEach(o => { if (o !== c) { o.style.removeProperty('--rx'); o.style.removeProperty('--ry'); } });
+  if (!c) return;
+  const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  c.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
+  c.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
+});
+
+// Neon line at the top shows how far down the page you are.
+const bar = document.querySelector('.progress');
+addEventListener('scroll', () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.setProperty('--p', max > 0 ? scrollY / max : 0);
+}, {passive: true});
+
+// Constellation behind the hero: dots that link up and reach for the mouse.
+(function net() {
+  const cv = document.getElementById('net');
+  if (calm || !cv.getContext) return;
+  const g = cv.getContext('2d'), mouse = {x: -1e4, y: -1e4};
+  let w, h, dots = [], color;
+  function size() {
+    const r = devicePixelRatio || 1; w = innerWidth; h = innerHeight;
+    cv.width = w * r; cv.height = h * r; g.setTransform(r, 0, 0, r, 0, 0);
+    const n = Math.round(Math.min(80, w * h / 16000));
+    dots = Array.from({length: n}, () => ({x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35}));
+    color = getComputedStyle(document.documentElement).getPropertyValue('--accent2').trim() || '#00e0ff';
+  }
+  size(); addEventListener('resize', size);
+  new MutationObserver(size).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', size);
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, {passive: true});
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
+  (function frame() {
+    requestAnimationFrame(frame);
+    if (document.hidden || scrollY > h * 1.5) return; // rest when the hero is out of sight
+    g.clearRect(0, 0, w, h); g.fillStyle = g.strokeStyle = color;
+    for (const d of dots) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > w) d.vx *= -1;
+      if (d.y < 0 || d.y > h) d.vy *= -1;
+      g.globalAlpha = .7; g.fillRect(d.x - 1, d.y - 1, 2, 2);
+    }
+    for (let i = 0; i < dots.length; i++) {
+      const a = dots[i];
+      for (let j = i + 1; j < dots.length; j++) {
+        const b = dots[j], q = Math.hypot(a.x - b.x, a.y - b.y);
+        if (q < 130) { g.globalAlpha = (1 - q / 130) * .35; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+      }
+      const m = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+      if (m < 180) { g.globalAlpha = (1 - m / 180) * .8; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(mouse.x, mouse.y); g.stroke(); }
+    }
+  })();
+})();
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
 // Safety net: show everything after a moment even if the observer never fires.
 setTimeout(() => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')), 2500);
+
+// ---- Extra toys (all skipped with reduced motion) ----
+const fx = document.getElementById('fx'), fg = fx.getContext && fx.getContext('2d');
+const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+const accent2 = () => getComputedStyle(document.documentElement).getPropertyValue('--accent2').trim();
+let sparks = [], rain = null, fxRunning = false;
+function fxSize() { const r = devicePixelRatio || 1; fx.width = innerWidth * r; fx.height = innerHeight * r; fg && fg.setTransform(r, 0, 0, r, 0, 0); }
+fxSize(); addEventListener('resize', fxSize);
+function fxLoop() {
+  if (!fg) return;
+  if (fxRunning) return; fxRunning = true;
+  (function frame() {
+    fg.clearRect(0, 0, innerWidth, innerHeight);
+    if (rain) {
+      const t = performance.now() - rain.start, fade = Math.min(1, (9000 - t) / 1200);
+      fg.font = '15px ui-monospace,Menlo,monospace';
+      rain.cols.forEach((y, i) => {
+        for (let k = 0; k < 14; k++) {
+          fg.globalAlpha = Math.max(0, fade) * (k === 0 ? 1 : .55 * (1 - k / 14));
+          fg.fillStyle = k === 0 ? '#eafff3' : rain.c;
+          fg.fillText(String.fromCharCode(0x30a0 + (Math.random() * 96 | 0)), i * 16, y - k * 17);
+        }
+        rain.cols[i] = y > innerHeight + 240 ? -Math.random() * 300 : y + rain.speed[i];
+      });
+      if (t > 9000) rain = null;
+    }
+    sparks = sparks.filter(p => (p.life -= 1 / 40) > 0);
+    for (const p of sparks) {
+      p.x += p.vx; p.y += p.vy; p.vy += .12; p.vx *= .97;
+      fg.globalAlpha = p.life; fg.fillStyle = p.c; fg.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+    }
+    fg.globalAlpha = 1;
+    if (sparks.length || rain) requestAnimationFrame(frame); else { fg.clearRect(0, 0, innerWidth, innerHeight); fxRunning = false; }
+  })();
+}
+if (!calm) {
+  // Sparks where you click.
+  addEventListener('pointerdown', e => {
+    const a = accent(), b = accent2();
+    for (let i = 0; i < 22; i++) {
+      const ang = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4;
+      sparks.push({x: e.clientX, y: e.clientY, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 1.5, life: 1, c: i % 2 ? a : b});
+    }
+    fxLoop();
+  });
+
+  // Neon cursor ring that trails the mouse and grows over things you can click.
+  if (matchMedia('(pointer: fine)').matches) {
+    const ring = document.querySelector('.cursor'), dot = document.querySelector('.cursor-dot');
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    addEventListener('pointermove', e => {
+      mx = e.clientX; my = e.clientY; document.body.classList.add('has-cursor');
+      dot.style.transform = `translate(${mx}px,${my}px)`;
+      ring.classList.toggle('big', !!(e.target.closest && e.target.closest('a,button')));
+    }, {passive: true});
+    document.addEventListener('pointerleave', () => document.body.classList.remove('has-cursor'));
+    (function follow() {
+      rx += (mx - rx) * .18; ry += (my - ry) * .18;
+      ring.style.transform = `translate(${rx}px,${ry}px)`;
+      requestAnimationFrame(follow);
+    })();
+
+    // Buttons lean towards the mouse, like a magnet.
+    document.addEventListener('pointermove', e => {
+      document.querySelectorAll('.btn').forEach(b => {
+        const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const dx = e.clientX - cx, dy = e.clientY - cy, near = Math.abs(dx) < r.width / 2 + 30 && Math.abs(dy) < r.height / 2 + 30;
+        b.style.translate = near ? `${dx * .22}px ${dy * .3}px` : '';
+      });
+    }, {passive: true});
+
+    // The terminal turns towards the mouse.
+    const term = document.querySelector('.term');
+    addEventListener('pointermove', e => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      term.style.setProperty('--ty', (x * 14).toFixed(2) + 'deg');
+      term.style.setProperty('--tx', (-y * 10).toFixed(2) + 'deg');
+    }, {passive: true});
+  }
+
+  // Boot screen, once per visit.
+  if (!sessionStorage.getItem('booted')) {
+    sessionStorage.setItem('booted', 1);
+    const boot = document.createElement('div'); boot.className = 'boot'; boot.setAttribute('aria-hidden', 'true');
+    boot.innerHTML = '<div><pre></pre><div class="barx"><i></i></div></div>';
+    document.body.append(boot);
+    const pre = boot.querySelector('pre'), lines = ['> boot apps.jamimo.se', '[ OK ] neon tubes warm', '[ OK ] projects synced from github', '[ OK ] gadgets ready to flash', '> welcome'];
+    let n = 0;
+    const tick = setInterval(() => { pre.textContent = lines.slice(0, ++n).join('\n'); if (n >= lines.length) clearInterval(tick); }, 190);
+    requestAnimationFrame(() => boot.querySelector('.barx i').style.width = '100%');
+    const done = () => { clearInterval(tick); boot.classList.add('out'); setTimeout(() => boot.remove(), 500); };
+    const timer = setTimeout(done, 1300);
+    boot.addEventListener('click', () => { clearTimeout(timer); done(); });
+    addEventListener('keydown', () => { clearTimeout(timer); done(); }, {once: true});
+  }
+
+  // Konami code: ↑ ↑ ↓ ↓ ← → ← → B A starts hacker mode.
+  const code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let pos = 0;
+  addEventListener('keydown', e => {
+    pos = e.key.toLowerCase() === code[pos].toLowerCase() || e.key === code[pos] ? pos + 1 : (e.key === code[0] ? 1 : 0);
+    if (pos < code.length) return;
+    pos = 0;
+    const n = Math.ceil(innerWidth / 16);
+    rain = {start: performance.now(), c: accent(), cols: Array.from({length: n}, () => -Math.random() * innerHeight), speed: Array.from({length: n}, () => 4 + Math.random() * 7)};
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = '> HACKER MODE ENABLED'; document.body.append(t); setTimeout(() => t.remove(), 4200);
+    fxLoop();
+  });
+}
 
 document.getElementById('year').textContent = new Date().getFullYear();
 </script>
