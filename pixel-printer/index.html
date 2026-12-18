@@ -6,7 +6,19 @@
 <title>Pixel Printer – a retro-pixel 3D printer screen saver for macOS</title>
 <meta name="description" content="A cosy retro-pixel 3D printer for your Mac's screen saver. Free download; Pro prints your own STL, OBJ and 3MF files for 45 SEK.">
 <meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://apps.jamimo.se/pixel-printer/">
+<meta property="og:title" content="Pixel Printer – your own 3D prints as a Mac screen saver">
+<meta property="og:description" content="A cosy pixel-art 3D printer for your Mac. Free download; Pro prints your own STL, OBJ and 3MF files, layer by layer.">
 <meta property="og:image" content="https://apps.jamimo.se/img/pp/cube.png">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:video" content="https://apps.jamimo.se/img/pp/demo.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pixel Printer – your own 3D prints as a Mac screen saver">
+<meta name="twitter:description" content="A cosy pixel-art 3D printer for your Mac. Free download; Pro prints your own STL, OBJ and 3MF files.">
+<meta name="twitter:image" content="https://apps.jamimo.se/img/pp/cube.png">
 <script>
 // Set the theme before the page draws, so it never flashes the wrong colours.
 (function(){var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;})();
@@ -155,7 +167,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .pp-hero>*{min-width:0}
 .pp-hero h1{font-size:clamp(44px,6.4vw,76px)}
 .shot{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow),var(--glow)}
-.shot img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.shot img,.shot video{display:block;width:100%;height:auto;image-rendering:pixelated}
 .price{display:flex;align-items:baseline;gap:10px;margin:0 0 26px}
 .price b{font-size:44px;line-height:1;letter-spacing:-.02em}
 .price span{color:var(--muted);font-size:14px}
@@ -213,7 +225,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         <a class="btn primary" href="https://buy.polar.sh/polar_cl_NYAFpK42d4u7UVlA7KCQtHfwWrAhsNkErYtLo2RcAZo">Buy Pro · 45 kr →</a>
       </div>
     </div>
-    <div class="shot"><img src="../img/pp/cube.png" alt="The Cube printer with its four-spool color unit, printing in a pixel-art room" width="1920" height="1080"></div>
+    <div class="shot"><video id="demo" src="../img/pp/demo.mp4" poster="../img/pp/cube.png" autoplay muted loop playsinline preload="metadata" width="960" height="540" aria-label="Pixel Printer in snow, sun, rain and at night: both printers printing different models, then a finished cat goes up on the shelf"></video></div>
   </div>
 
   <section id="pro" class="wrap">
@@ -322,6 +334,10 @@ showTheme();
 // Polar sends buyers back here with ?checkout_id=… after paying.
 if (new URLSearchParams(location.search).has('checkout_id')) document.getElementById('thanks').classList.add('show');
 document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+<script>
+// Respect reduced motion: show the still picture instead of playing the film.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const v = document.getElementById('demo'); v.removeAttribute('autoplay'); v.pause(); }
 </script>
 </body>
 </html>
