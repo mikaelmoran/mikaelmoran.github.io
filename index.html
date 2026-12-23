@@ -305,6 +305,7 @@ const EXTRA = {
   'TurtleRobot3': {title: 'TurtleRobot 3.0', img: 'img/turtlerobot.jpg', main: ['Install', 'https://mikaelmoran.github.io/TurtleRobot3/']},
   'FishBowl': {title: 'EspFishBowl', img: 'img/fishbowl.png', round: true, main: ['Install', 'https://mikaelmoran.github.io/FishBowl/']},
   'pixel-printer': {title: 'Pixel Printer', img: 'img/pp/room.png', main: ['Free · Pro 45 kr', 'https://apps.jamimo.se/pixel-printer/']},
+  'pixel-plotter': {title: 'Pixel Plotter', desc: 'An old pen plotter as a Mac screen saver: it draws maps, stars and patterns line by line in a cosy pixel room, with your real weather outside the window. Free with three motifs; a 45 kr key unlocks all 13, your own SVG and DXF files, and your photos in five line-art styles.', cats: ['mac'], img: 'img/pl/card.jpg', main: ['Free · Pro 45 kr', 'https://apps.jamimo.se/pixel-plotter/']},
   'pixel-railway': {title: 'Pixel Railway', desc: 'A tiny steam train on a big table, as a Mac screen saver: 12 landscapes, your real weather outside the window, a neon clock, a cat and an editor for building your own landscape. Free with two landscapes; a 45 kr key unlocks the rest.', cats: ['mac'], img: 'img/pr/train.jpg', main: ['Free · Pro 45 kr', 'https://apps.jamimo.se/pixel-railway/']},
   'RetroDrive': {title: 'RetroDrive', desc: 'Drive through any real city on Earth as a cozy retro pixel-art game. Real streets, buildings, weather and daylight, with wildlife in the fields and an endless map. Free demo of Stockholm\'s Old Town; a $4.99 key unlocks the whole world.', cats: ['mac'], img: RAW('RetroDrive', 'images/keyart.png'), main: ['Free demo · Full $4.99', 'https://apps.jamimo.se/retrodrive/']},
   'Northglow-Tracker-Releases': {title: 'Northglow Tracker', desc: 'A modern music tracker for the Mac in the spirit of the Amiga and FastTracker: opens MOD, XM, IT and S3M, with a mixer, a piano roll, a chord track, mastering for Spotify and Apple Music, synth plug-ins, a modular synth you patch with cables, a live mode for launching clips, MIDI files and a song generator that writes tunes you can edit. Free for 60 minutes; a $9.99 key unlocks saving and exporting.', cats: ['mac'], img: RAW('Northglow-Tracker-Releases', 'docs/images/keyart.jpg'), main: ['Free trial · Full $9.99', 'releases']},
@@ -325,6 +326,7 @@ const CAT_LABEL = Object.fromEntries(CATS);
 
 // Used if GitHub cannot be reached (for example when its rate limit is hit).
 const SNAPSHOT = [
+  {name:'pixel-plotter',description:'A cosy retro-pixel pen plotter screen saver for macOS',topics:['macos','screensaver'],pushed_at:'2026-12-23T07:00:00Z'},
   {name:'pixel-railway',description:'A cosy retro-pixel model railway screen saver for macOS',topics:['macos','screensaver'],pushed_at:'2026-12-22T22:30:00Z'},
   {name:'ShadowLanternStudioII',description:'Shadow Lantern Studio: 3D-printable shadow lanterns, lamps and flashlight projectors for macOS',topics:['macos','3d-printing'],pushed_at:'2026-12-22T19:00:00Z'},
   {name:'Northglow-Tracker-Releases',description:'Northglow Tracker: a modern music tracker for macOS',topics:['macos'],pushed_at:'2026-12-22T19:15:00Z'},
