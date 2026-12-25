@@ -214,7 +214,7 @@ body.has-cursor .cursor,body.has-cursor .cursor-dot{opacity:1}
       </div>
       <div class="stats">
         <div><strong id="statRepos">–</strong>public projects</div>
-        <div><strong id="statInstall">3</strong>install in the browser</div>
+        <div><strong id="statInstall">4</strong>install in the browser</div>
         <div><strong id="statLatest">–</strong>last update</div>
       </div>
     </div>
@@ -262,6 +262,16 @@ body.has-cursor .cursor,body.has-cursor .cursor-dot{opacity:1}
           <p class="board mono">▸ Waveshare ESP32-S3-Touch-LCD-1.28</p>
           <div class="meta"></div>
           <div class="actions"><a class="btn primary" href="/SkyRadar/">Install EspSkyRadar</a><a class="btn ghost" href="https://github.com/mikaelmoran/SkyRadar">Code</a></div>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="pic"><div class="chips"><span class="chip">ESP32</span></div><img class="round" src="img/mochi.png" alt="EspMochi: a round yellow pet on a meadow at sunset"></div>
+        <div class="body">
+          <h3>EspMochi</h3>
+          <p>A little pet to look after. It hatches, eats, plays, sleeps and grows up into one of six adults.</p>
+          <p class="board mono">▸ Waveshare ESP32-S3-Touch-LCD-1.28</p>
+          <div class="meta"></div>
+          <div class="actions"><a class="btn primary" href="/Mochi/">Install EspMochi</a><a class="btn ghost" href="https://github.com/mikaelmoran/Mochi">Code</a></div>
         </div>
       </article>
     </div>
@@ -315,6 +325,7 @@ const EXTRA = {
   'TurtleRobot3': {title: 'TurtleRobot 3.0', img: 'img/turtlerobot.jpg', main: ['Install', 'https://mikaelmoran.github.io/TurtleRobot3/']},
   'FishBowl': {title: 'EspFishBowl', img: 'img/fishbowl.png', round: true, main: ['Install', 'https://mikaelmoran.github.io/FishBowl/']},
   'SkyRadar': {title: 'EspSkyRadar', img: 'img/skyradar.png', round: true, main: ['Install', 'https://mikaelmoran.github.io/SkyRadar/']},
+  'Mochi': {title: 'EspMochi', img: 'img/mochi.png', round: true, main: ['Install', 'https://mikaelmoran.github.io/Mochi/']},
   'pixel-printer': {title: 'Pixel Printer', img: 'img/pp/room.png', main: ['Free · Pro 45 kr', 'https://apps.jamimo.se/pixel-printer/']},
   'pixel-aquarium': {title: 'Pixel Aquarium', desc: 'An aquarium as a Mac screen saver: it lights up a dark, cosy pixel room with fish that feed, sleep and hide, a treasure chest that opens in a cloud of bubbles, and your real weather outside the window. Free with the planted aquarium; a 29 kr key unlocks a coral reef, your choice of fish and your own neon sign.', cats: ['mac'], img: 'img/pa/card.jpg', main: ['Free · Pro 29 kr', 'https://apps.jamimo.se/pixel-aquarium/']},
   'pixel-marbles': {title: 'Pixel Marbles', desc: 'A marble run as a Mac screen saver: marbles roll, loop, jump and ring the chimes in a cosy pixel room, with real sound and your real weather outside the window. Free with one complete track; a 45 kr key unlocks all six, a 3D track builder, and glass, steel or glowing marbles.', cats: ['mac'], img: 'img/pm/card.jpg', main: ['Free · Pro 45 kr', 'https://apps.jamimo.se/pixel-marbles/']},
@@ -354,6 +365,7 @@ const SNAPSHOT = [
   {name:'pixel-printer',description:'A cosy retro-pixel 3D printer screen saver for macOS',topics:['3d-printing','macos','pixel-art','screensaver'],homepage:'https://buymeacoffee.com/mikaelmoran/e/611545',pushed_at:'2026-12-17T00:00:00Z'},
   {name:'TurtleRobot3',description:'3D-printed drawing robot (ESP32-C3). Flash it from your browser.',topics:['3d-printing','esp32','esp32-c3'],homepage:'https://mikaelmoran.github.io/TurtleRobot3/',pushed_at:'2026-12-17T00:00:00Z'},
   {name:'SkyRadar',description:'Live aircraft radar for the Waveshare ESP32-S3-Touch-LCD-1.28. Install it from your browser.',topics:[],homepage:'https://mikaelmoran.github.io/SkyRadar/',pushed_at:'2026-12-25T00:00:00Z'},
+  {name:'Mochi',description:'A virtual pet for the Waveshare ESP32-S3-Touch-LCD-1.28. Install it from your browser.',topics:[],homepage:'https://mikaelmoran.github.io/Mochi/',pushed_at:'2026-12-25T00:00:00Z'},
   {name:'FishBowl',description:'Living fishbowl for the Waveshare ESP32-S3-Touch-LCD-1.28. Install it from your browser.',topics:[],homepage:'https://mikaelmoran.github.io/FishBowl/',pushed_at:'2026-12-17T00:00:00Z'},
   {name:'fm1-studio',description:'FM-1 emulator as a Mac app',language:'Rust',topics:[],pushed_at:'2026-12-01T00:00:00Z'},
   {name:'retro-mix-arcade-downloads',description:'Retro Mix Arcade for macOS: app downloads and screenshots',topics:[],pushed_at:'2026-12-01T00:00:00Z'},
@@ -553,7 +565,7 @@ function countUp(el, to) {
     if (k < 1) requestAnimationFrame(frame);
   })(start);
 }
-countUp(document.getElementById('statInstall'), 3);
+countUp(document.getElementById('statInstall'), 4);
 
 // Cards tilt towards the mouse.
 document.addEventListener('pointermove', e => {
